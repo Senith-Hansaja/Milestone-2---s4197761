@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Data Sources - Safe Route Victoria{% endblock %}
+{% block content %}
+
+<h2>Data Sources &amp; Transparency</h2>
+
+<div class="persona-panel">
+    Safe Route Victoria presents road crash information so that users can understand where
+    the data comes from and how it should be interpreted.
+</div>
+
+<h3>Where the data comes from</h3>
+<ul class="info-list">
+    <li><strong>Victorian Road Crash Database</strong> &mdash; the validated record of reported
+        road crashes used throughout this website.</li>
+    <li><strong>Department of Transport and Planning (DTP)</strong> &mdash; the Victorian
+        authority responsible for maintaining the crash record.</li>
+</ul>
+
+<h3>How the data is used</h3>
+<p>The website summarises crashes by weather, lighting and road surface conditions to help
+   users understand the environmental factors associated with road incidents. Records with
+   unknown condition codes are excluded from the analysis, and accidents with duplicate
+   condition records are counted once.</p>
+
+<h3>Educational use statement</h3>
+<p>This website was created for an educational university project (RMIT COSC3106 Programming
+   Studio). It is intended to demonstrate user-centred design and database skills, and is not
+   an official source of road safety statistics.</p>
+
+{% endblock %}

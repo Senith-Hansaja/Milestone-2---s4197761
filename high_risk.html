@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}High Risk Conditions - Safe Route Victoria{% endblock %}
+{% block content %}
+
+<h2>Discover High-Risk Driving Conditions</h2>
+
+<div class="persona-panel">
+    This page identifies environmental condition combinations with accident counts above
+    the Victorian average. These insights can help learner drivers recognise dangerous
+    situations and support policymakers in prioritising road safety interventions.
+</div>
+
+<form class="filters" method="get" role="search" aria-label="Filter high-risk conditions">
+    <label>Year
+        <select name="year" aria-label="Filter by year">
+            <option value="">All</option>
+            {% for y in years %}
+            <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <button type="submit">Filter</button>
+    <a class="reset" href="{{ url_for('high_risk') }}">Reset</a>
+</form>
+
+{% if rows %}
+<div class="insight-card">
+    <span class="insight-icon" aria-hidden="true">!</span>
+    <div>
+        <strong>Key insight:</strong>
+        {{ insight.combo }} conditions occur <strong>{{ insight.multiple }} times</strong>
+        more frequently than the Victorian average ({{ insight.count }} crashes vs an
+        average of {{ insight.avg }}).
+    </div>
+</div>
+
+<div class="stat-cards">
+    <div class="stat-card grey">
+        <div class="stat-num">{{ avg_val }}</div>
+        <div class="stat-label">Victorian average accidents per combination</div>
+    </div>
+    <div class="stat-card red">
+        <div class="stat-num">{{ insight.count }}</div>
+        <div class="stat-label">Highest-risk combination count</div>
+    </div>
+    <div class="stat-card blue">
+        <div class="stat-num">{{ insight.num_above }}</div>
+        <div class="stat-label">Above-average combinations found</div>
+    </div>
+</div>
+
+<canvas id="chart" height="110" aria-label="Bar chart of above-average condition combinations" role="img"></canvas>
+<p class="chart-note">The chart ranks the condition combinations whose crash counts exceed the
+   Victorian average, from most to least dangerous.</p>
+
+<table class="data">
+    <caption>Condition combinations with crash counts above the Victorian average, ranked.</caption>
+    <thead>
+        <tr><th scope="col">#</th><th scope="col">Condition Combination</th>
+            <th scope="col">Accidents</th><th scope="col">Avg</th><th scope="col">Risk</th></tr>
+    </thead>
+    <tbody>
+        {% for r in rows %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ r.weather }} + {{ r.light }} + {{ r.surface }}</td>
+            <td class="num">{{ "{:,}".format(r.num_accidents) }}</td>
+            <td class="num">{{ r.avg_accidents }}</td>
+            <td><span class="badge high">{{ r.risk_level }}</span></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<script>
+const labels = {{ chart_rows|map(attribute='weather')|list|tojson }}.map((w,i)=>{
+    const l = {{ chart_rows|map(attribute='light')|list|tojson }};
+    const s = {{ chart_rows|map(attribute='surface')|list|tojson }};
+    return w + " / " + l[i] + " / " + s[i];
+});
+const values = {{ chart_rows|map(attribute='num_accidents')|list|tojson }};
+new Chart(document.getElementById('chart'), {
+    type:'bar',
+    data:{labels:labels,datasets:[{label:'Accidents',data:values,backgroundColor:'#c62828'}]},
+    options:{plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:9}}}}}
+});
+</script>
+{% else %}
+<p class="empty">No above-average condition combinations were found for this selection.
+   Try selecting a different year or reset the filter.</p>
+{% endif %}
+
+{% endblock %}

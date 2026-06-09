@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Crash Trends - Safe Route Victoria{% endblock %}
+{% block content %}
+
+<h2>Accident Analysis by Environmental Conditions</h2>
+
+<div class="persona-panel">
+    Use the filters below to explore how weather, lighting and road surface conditions
+    contribute to road crashes. Learner drivers can identify dangerous driving environments,
+    while policymakers can analyse environmental trends.
+</div>
+
+<form class="filters" method="get" role="search" aria-label="Filter crash data">
+    <label>Year
+        <select name="year" aria-label="Filter by year">
+            <option value="">All</option>
+            {% for y in years %}
+            <option value="{{ y }}" {% if selected.year == y %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Weather
+        <select name="weather" aria-label="Filter by weather condition">
+            <option value="">All</option>
+            {% for w in weathers %}
+            <option value="{{ w }}" {% if selected.weather == w %}selected{% endif %}>{{ w }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Light
+        <select name="light" aria-label="Filter by light condition">
+            <option value="">All</option>
+            {% for l in lights %}
+            <option value="{{ l }}" {% if selected.light == l %}selected{% endif %}>{{ l }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Road Surface
+        <select name="surface" aria-label="Filter by road surface">
+            <option value="">All</option>
+            {% for s in surfaces %}
+            <option value="{{ s }}" {% if selected.surface == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <button type="submit">Filter</button>
+    <a class="reset" href="{{ url_for('crash_trends') }}">Reset</a>
+</form>
+
+{% if rows %}
+<div class="stat-cards">
+    <div class="stat-card blue">
+        <div class="stat-num">{{ stats.num_combinations }}</div>
+        <div class="stat-label">Matching condition combinations</div>
+    </div>
+    <div class="stat-card amber">
+        <div class="stat-num">{{ stats.top_count }}</div>
+        <div class="stat-label">Crashes in the most common combination</div>
+    </div>
+    <div class="stat-card grey">
+        <div class="stat-num small">{{ stats.top_combo }}</div>
+        <div class="stat-label">Most common condition combination</div>
+    </div>
+</div>
+
+<canvas id="chart" height="110" aria-label="Bar chart of the ten most common condition combinations" role="img"></canvas>
+<p class="chart-note">The chart shows the ten most common combinations of weather, lighting and
+   road surface conditions associated with crashes.</p>
+
+<table class="data">
+    <caption>Number of crashes grouped by weather, light condition and road surface (top 25).</caption>
+    <thead>
+        <tr><th scope="col">Weather</th><th scope="col">Light Condition</th>
+            <th scope="col">Surface</th><th scope="col">Number of Accidents</th></tr>
+    </thead>
+    <tbody>
+        {% for r in rows %}
+        <tr>
+            <td>{{ r.weather }}</td><td>{{ r.light }}</td>
+            <td>{{ r.surface }}</td><td class="num">{{ "{:,}".format(r.num_accidents) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<script>
+const labels = {{ chart_rows|map(attribute='weather')|list|tojson }}.map((w,i)=>{
+    const l = {{ chart_rows|map(attribute='light')|list|tojson }};
+    const s = {{ chart_rows|map(attribute='surface')|list|tojson }};
+    return w + " / " + l[i] + " / " + s[i];
+});
+const values = {{ chart_rows|map(attribute='num_accidents')|list|tojson }};
+new Chart(document.getElementById('chart'), {
+    type:'bar',
+    data:{labels:labels,datasets:[{label:'Accidents',data:values,backgroundColor:'#3f51b5'}]},
+    options:{plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:9}}}}}
+});
+</script>
+{% else %}
+<p class="empty">No crashes matched your selected conditions.
+   Try broadening your search by removing one or more filters.</p>
+{% endif %}
+
+{% endblock %}

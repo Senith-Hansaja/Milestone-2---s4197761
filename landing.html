@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Home - Safe Route Victoria{% endblock %}
+{% block content %}
+
+<section class="hero">
+    <h1>Safe Route Victoria</h1>
+    <p>Learn how weather, lighting and road conditions contribute to crashes across Victoria.</p>
+    <a class="cta" href="{{ url_for('crash_trends') }}">Explore Crash Data &rsaquo;</a>
+</section>
+
+<section>
+    <h2 class="tagline">"Uncover insights from Victoria's road crashes to save lives"</h2>
+    <h3>Quick Facts</h3>
+
+    <div class="fact-grid">
+        {% for f in facts %}
+        <div class="fact-card">
+            <div class="fact-value">{{ f.value }}</div>
+            <div class="fact-label">{{ f.label }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <p class="note">
+        These four facts are retrieved directly from the <code>accident</code>
+        table in the database (Level&nbsp;1 single-table requirement).
+    </p>
+</section>
+
+{% endblock %}

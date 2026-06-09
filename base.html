@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Safe Route Victoria{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='chart.umd.min.js') }}"></script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="topbar">
+        <nav class="nav" aria-label="Main navigation">
+            <div class="brand">Safe Route Victoria</div>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('landing') }}"
+                       {% if request.endpoint == 'landing' %}class="active" aria-current="page"{% endif %}>Home</a></li>
+                <li><a href="{{ url_for('crash_trends') }}"
+                       {% if request.endpoint == 'crash_trends' %}class="active" aria-current="page"{% endif %}>Crash Trends</a></li>
+                <li><a href="{{ url_for('high_risk') }}"
+                       {% if request.endpoint == 'high_risk' %}class="active" aria-current="page"{% endif %}>High Risk Conditions</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container" id="main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer" aria-label="Site footer">
+        <a href="{{ url_for('data_sources') }}">About</a>
+        <a href="{{ url_for('data_sources') }}">Data Sources</a>
+        <a href="{{ url_for('data_sources') }}">Accessibility</a>
+        <a href="{{ url_for('data_sources') }}">Contact</a>
+    </footer>
+</body>
+</html>
